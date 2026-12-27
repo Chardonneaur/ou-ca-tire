@@ -2,7 +2,7 @@
 
 Un corps humain en 3D : on clique sur l'endroit douloureux, et le corps montre en animation les gestes qui aident à relâcher la tension.
 
-- 36 zones cliquables, avec distinction gauche / droite
+- 113 zones anatomiques fines, avec distinction gauche / droite et marquage du point exact cliqué
 - 66 gestes animés, étape par étape, avec durée, sensation attendue, erreur à éviter et version plus facile
 - pour chaque zone, les signes qui doivent faire consulter ou appeler le 15
 - fonctionne sur ordinateur et mobile, au clavier via la liste des zones
@@ -26,7 +26,8 @@ Dans le dépôt : **Settings → Pages → Deploy from a branch → `main` / `(r
 
 | Fichier | Contenu |
 | --- | --- |
-| `js/zones.js` | noms des zones, conseils, signes d'alerte, gestes proposés |
+| `js/precis.js` | zones fines : noms, gestes proposés, repères |
+| `js/zones.js` | régions et signes d'alerte |
 | `js/exercises.js` | gestes : consignes, durées, poses clés |
 | `js/details.js` | précisions par geste et sources consultées |
 | `js/rig.js` | squelette et cinématique inverse |
@@ -34,7 +35,7 @@ Dans le dépôt : **Settings → Pages → Deploy from a branch → `main` / `(r
 | `js/app.js` | interface, caméra, clic sur le corps |
 | `tools/build_body.py` | régénère le corps à partir de MakeHuman |
 
-Les gestes sont écrits pour le côté gauche ; l'application les inverse pour le côté droit. Chaque zone et chaque geste ont leur adresse, par exemple `#epaule-g/pendule`.
+Les gestes sont écrits pour le côté gauche ; l'application les inverse pour le côté droit. Chaque zone et chaque geste ont leur adresse, par exemple `#rotule-g/demi-squat`.
 
 Contrôles (paquet `playwright` nécessaire) :
 

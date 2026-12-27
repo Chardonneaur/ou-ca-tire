@@ -111,6 +111,36 @@ P = conv(P)
 H = {b: conv(head[b]) for b in order}
 TL = {b: conv(tail[b]) for b in order}
 
+def normals(P, T):
+    N = np.zeros_like(P); f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    for k in range(3): np.add.at(N, T[:, k], f)
+    return N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-12)
+# Les normales du maillage d'origine sont interpolées : la peau reste lisse après découpe.
+NS = normals(P, T)
+# Maillage affiné : on coupe les arêtes longues (tronc, membres) pour des zones nettes.
+for _ in range(4):
+    mid, tris, extraP, extraw, extraN = {}, [], [], [], []
+    def cut(a, b):
+        k = (min(a, b), max(a, b))
+        if np.linalg.norm(P[a] - P[b]) < 0.0135: return None
+        if k not in mid:
+            mid[k] = len(P) + len(extraP); extraP.append((P[a] + P[b]) / 2); extraw.append((w[a] + w[b]) / 2); extraN.append((NS[a] + NS[b]) / 2)
+        return mid[k]
+    for t in T:
+        a, b, c = (int(v) for v in t)
+        m = [cut(a, b), cut(b, c), cut(c, a)]; k = sum(v is not None for v in m)
+        if k == 0: tris.append((a, b, c)); continue
+        if k == 3: ab, bc, ca = m; tris += [(a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)]; continue
+        while m[0] is None or (k == 2 and m[1] is None): a, b, c = b, c, a; m = m[1:] + m[:1]
+        if k == 1: tris += [(a, m[0], c), (m[0], b, c)]
+        else: tris += [(m[0], b, m[1]), (a, m[0], m[1]), (a, m[1], c)]
+    if not extraP: break
+    P = np.vstack([P, extraP]); w = np.vstack([w, extraw]); NS = np.vstack([NS, extraN]); T = np.array(tris)
+n = len(P); assert n < 65536
+adj = defaultdict(set)
+for a, b, c in T:
+    adj[a] |= {b, c}; adj[b] |= {a, c}; adj[c] |= {a, b}
+
 # --- 4. Zones cliquables --------------------------------------------------
 Z = ["tete", "machoire", "nuque", "trapeze", "epaule", "omoplate", "pectoraux", "bras",
      "coude", "poignet", "main", "abdomen", "lombaires", "hanche", "fessier", "quadriceps",
@@ -144,7 +174,7 @@ for i in range(n):
     back = N[i][2] < 0
     if base in ("head", "jaw"):
         chin = H["head"][1]
-        if base == "jaw" or (y < chin + 0.045 and z > H["head"][2] + 0.03): r = "machoire"
+        if base == "jaw" or (y < chin + 0.06 and z > H["head"][2] + 0.03): r = "machoire"
         elif y < chin + 0.02 and z < H["head"][2] - 0.035: r = "nuque"
         else: r = "crane" if z < H["head"][2] - 0.015 else "tete"
     elif base.startswith("neck"): r = "nuque"
@@ -195,22 +225,89 @@ for _ in range(4):
         if c.max() > c[region[i]]: new[i] = c.argmax()
     region = new
 
+# Zones fines : dans chaque région, on rattache chaque point au repère le plus proche.
+v = lambda *a: np.array(a, float)
+SH, EL, WR, HIP, KN, AN = (H[b + ".L"] for b in ("upperarm01", "lowerarm01", "wrist", "upperleg01", "lowerleg01", "foot"))
+DORS = -PALM["L"]; RAD = H["finger2-1.L"] - H["finger5-1.L"]; RAD = RAD / np.linalg.norm(RAD)
+OUTARM = v(0.74, 0.67, 0)
+th = lambda t, x, z: HIP + (KN - HIP) * t + v(x, 0, z)
+sn = lambda t, x, z: KN + (AN - KN) * t + v(x, 0, z)
+ua = lambda t, o, z: SH + (EL - SH) * t + OUTARM * o + v(0, 0, z)
+fa = lambda t, d, r: EL + (WR - EL) * t + DORS * d + RAD * r
+fg = lambda k: (H[f"finger{k}-2.L"] + H[f"finger{k}-3.L"]) / 2
+REPERES = {
+ "tete": {"front": v(0, 1.605, .15), "tempe": v(.072, 1.585, .07), "sommet": v(0, 1.67, .03), "articulationmachoire": v(.068, 1.528, .055), "oreille": v(.085, 1.55, .025)},
+ "crane": {"occiput": v(.035, 1.535, -.055), "arrieretete": v(0, 1.62, -.07)},
+ "machoire": {"oeil": v(.033, 1.562, .125), "pommette": v(.03, 1.525, .13), "masseter": v(.055, 1.495, .075), "menton": v(0, 1.468, .115)},
+ "nuque": {"cervicales": v(0, 1.47, -.05), "cotecou": v(.06, 1.46, .0), "avantcou": v(.03, 1.45, .07)},
+ "trapeze": {"basnuque": v(0, 1.395, -.07), "trapezecou": v(.055, 1.405, -.03), "trapezeepaule": v(.115, 1.37, -.03), "clavicule": v(.08, 1.36, .05)},
+ "epaule": {"epauleavant": v(.155, 1.29, .075), "pointeepaule": v(.175, 1.365, .02), "deltoide": v(.225, 1.29, .035)},
+ "epaulearriere": {"epauledos": v(.18, 1.33, -.04), "aisselle": v(.165, 1.235, -.05)},
+ "omoplate": {"anglescapula": v(.07, 1.335, -.09), "bordscapula": v(.055, 1.26, -.1), "corpsscapula": v(.115, 1.275, -.09), "pointescapula": v(.095, 1.185, -.095), "grandorsal": v(.145, 1.14, -.05)},
+ "dorsales": {"dorsalhaut": v(0, 1.29, -.09), "dorsalmilieu": v(0, 1.18, -.1), "dorsalbas": v(0, 1.075, -.09), "cotesarriere": v(.09, 1.07, -.07)},
+ "pectoraux": {"sternum": v(0, 1.25, .1), "pectoralhaut": v(.085, 1.315, .07), "pectoralaisselle": v(.145, 1.255, .06), "pectoralbas": v(.08, 1.19, .11), "cotes": v(.155, 1.13, .04)},
+ "abdomen": {"diaphragme": v(0, 1.08, .1), "nombril": v(0, .99, .1), "obliques": v(.125, 1.02, .05)},
+ "lombaires": {"lombairescolonne": v(0, 1.0, -.07), "lombairesmuscles": v(.05, 1.0, -.075), "carrelombes": v(.115, 1.0, -.03)},
+ "sacrum": {"sacrumcentre": v(0, .905, -.1), "sacroiliaque": v(.05, .92, -.09)},
+ "hanche": {"basventre": v(0, .9, .09), "psoas": v(.09, .935, .08), "aine": v(.07, .85, .08), "tfl": v(.145, .875, .06)},
+ "cotehanche": {"creteiliaque": v(.15, .94, 0), "trochanter": v(.18, .85, 0), "bandelettehaut": v(.185, .75, .02)},
+ "fessier": {"fessierhaut": v(.09, .925, -.1), "piriforme": v(.085, .86, -.13), "plifesse": v(.085, .765, -.11)},
+ "quadriceps": {"cuissehaut": th(.27, 0, .09), "cuissemilieu": th(.55, 0, .09), "vasteexterne": th(.6, .08, .04), "vasteinterne": th(.8, -.05, .06)},
+ "ischios": {"ischioshaut": th(.25, 0, -.09), "ischiosexterne": th(.6, .045, -.07), "ischiosinterne": th(.6, -.045, -.07)},
+ "adducteurs": {"adducteurhaut": th(.22, -.07, .02), "adducteurbas": th(.6, -.07, .02)},
+ "genou": {"rotule": KN + v(0, .012, .065), "tendonrotulien": KN + v(0, -.045, .06), "genouinterne": KN + v(-.055, 0, .01), "genouexterne": KN + v(.055, 0, .01)},
+ "creuxgenou": {"creuxgenoucentre": KN + v(-.025, 0, -.05), "creuxgenouexterne": KN + v(.035, 0, -.05)},
+ "tibia": {"tibial": sn(.35, .035, .05), "tibiainterne": sn(.5, -.04, .03), "tibiabas": sn(.8, 0, .045)},
+ "mollet": {"jumeauinterne": sn(.32, -.04, -.05), "jumeauexterne": sn(.32, .045, -.05), "soleaire": sn(.72, 0, -.05)},
+ "cheville": {"chevilleavant": AN + v(0, .02, .05), "chevilleexterne": AN + v(.04, 0, -.0), "chevilleinterne": AN + v(-.04, .005, .0), "achille": AN + v(0, .02, -.05)},
+ "talon": {"talondessous": v(AN[0], 0, AN[2] - .02), "talonarriere": v(AN[0], .045, AN[2] - .06)},
+ "voute": {"vouteinterne": v(AN[0] - .015, .01, .085), "bordpied": v(AN[0] + .035, 0, .075), "avantpied": v(AN[0], 0, .16)},
+ "pied": {"coupied": v(AN[0], .075, .075), "dessusavantpied": v(AN[0], .045, .14)},
+ "orteils": {"grosorteil": TL["toe2-1.L"] * 0 + v(AN[0] - .03, .02, .2), "petitsorteils": v(AN[0] + .025, .02, .185)},
+ "bras": {"bicepshaut": ua(.42, 0, .05), "bicepsbas": ua(.75, 0, .05)},
+ "triceps": {"tricepshaut": ua(.42, 0, -.05), "tricepsbas": ua(.75, 0, -.05)},
+ "coude": {"epicondyle": EL + OUTARM * .042, "epitrochlee": EL - OUTARM * .042, "olecrane": EL + v(.01, -.01, -.045), "plicoude": EL + v(-.0, .0, .045)},
+ "avantbras": {"extenseurshaut": fa(.3, .04, 0), "extenseursbas": fa(.68, .03, 0)},
+ "avantbrasinterne": {"flechisseurshaut": fa(.3, -.04, 0), "flechisseursbas": fa(.68, -.03, 0)},
+ "poignet": {"poignetdessus": WR + DORS * .025, "canalcarpien": WR - DORS * .025, "poignetpouce": WR + RAD * .03, "poignetauriculaire": WR - RAD * .03},
+ "main": {"paume": WR * .4 + H["finger3-1.L"] * .6 - DORS * .02, "dosmain": WR * .4 + H["finger3-1.L"] * .6 + DORS * .02},
+ "pouce": {"basepouce": H["finger1-1.L"], "boutpouce": H["finger1-3.L"]},
+}
+FINES = [f for r in Z for f in REPERES[r]] + ["index", "majeur", "annulaire", "auriculaire"]
+fi = {f: i for i, f in enumerate(FINES)}
+fine = np.zeros(n, int)
+FINGER = {"2": "index", "3": "majeur", "4": "annulaire", "5": "auriculaire"}
+for i in range(n):
+    p = P[i] * [1 if P[i][0] >= 0 else -1, 1, 1]
+    b = order[w[i].argmax()]
+    c = REPERES[Z[region[i]]]
+    r = min(c, key=lambda k: np.linalg.norm(p - c[k]))
+    if Z[region[i]] == "main" and b.startswith("finger") and b[6] in FINGER: r = FINGER[b[6]]
+    fine[i] = fi[r]
+for _ in range(2):
+    new = fine.copy()
+    for i in range(n):
+        c = np.bincount([fine[j] for j in adj[i]] + [fine[i]], minlength=len(FINES))
+        if c.max() > c[fine[i]]: new[i] = c.argmax()
+    fine = new
+
 # --- 5. Export -------------------------------------------------------------
 top = np.argsort(-w, axis=1)[:, :4]
 tw = np.take_along_axis(w, top, 1); tw /= tw.sum(1, keepdims=True)
 q = np.round(tw * 255).astype(int); q[:, 0] += 255 - q.sum(1)
 bin_ = (P.astype("<f4").tobytes() + T.astype("<u2").tobytes() + top.astype("u1").tobytes()
-        + q.astype("u1").tobytes() + region.astype("u1").tobytes())
+        + q.astype("u1").tobytes() + fine.astype("u1").tobytes()
+        + np.round(NS / (np.linalg.norm(NS, axis=1, keepdims=True) + 1e-12) * 127).astype("i1").tobytes())
 OUT.mkdir(exist_ok=True)
 (OUT / "body.bin").write_bytes(bin_)
 rnd = lambda a: [round(float(v), 5) for v in a]
-json.dump({"vertices": n, "triangles": len(T), "zones": Z,
+json.dump({"vertices": n, "triangles": len(T), "zones": FINES,
            "bones": [{"name": b.replace(".", "_"),
                       "parent": -1 if not rig["bones"][b]["parent"] else bi[nearest(rig["bones"][b]["parent"])],
                       "head": rnd(H[b]), "tail": rnd(TL[b])} for b in order]},
           open(OUT / "body.json", "w"), separators=(",", ":"))
 print(n, "sommets", len(T), "triangles", len(order), "os", "taille", P[:, 1].max(), len(bin_) // 1024, "Ko")
-for z in Z: print(z, int((region == zi[z]).sum()), end="  ")
+for z in FINES: print(z, int((fine == fi[z]).sum()), end="  ")
 print()
 for b in order:
     if not b.startswith("finger") and not b.endswith(".R"): print(b, rnd(H[b]))

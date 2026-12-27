@@ -26,7 +26,7 @@ select, .btn {
 }
 select:hover, .btn:hover { border-color: var(--ink); }
 :focus-visible { outline: 3px solid var(--calm); outline-offset: 2px; }
-body[data-mode="move"] #intro { display: none; }
+body[data-mode="move"] #intro, .zoomed #intro h1, .zoomed #hint { display: none; }
 #back { position: absolute; left: 1rem; bottom: 1rem; }
 #tools { position: absolute; right: 1rem; bottom: 1rem; display: flex; gap: .5rem; }
 #play { min-width: 6.2rem; }
@@ -46,6 +46,10 @@ body[data-mode="move"] #intro { display: none; }
 #panel h2:focus { outline: none; }
 #panel p { margin: 0 0 1rem; }
 .note { color: var(--soft); }
+.near { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.1rem; }
+.near p { width: 100%; margin: 0 !important; color: var(--soft); }
+.near button { font: inherit; font-size: .95rem; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: .5rem; padding: .3rem .6rem; min-height: 2.25rem; cursor: pointer; text-align: left; }
+.near button:hover { border-color: var(--ink); }
 .sides { display: flex; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; margin: 0 0 1.2rem; }
 .sides button { flex: 1; font: inherit; font-weight: 550; min-height: 2.75rem; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .sides button[aria-pressed="true"] { background: var(--ink); color: #fff; }

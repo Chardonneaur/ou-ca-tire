@@ -1,7 +1,8 @@
 import * as T from '../vendor/three.js';
 import { loadBody, mirror, REST } from './rig.js';
 import { EXERCISES } from './exercises.js';
-import { ZONES, GROUPES } from './zones.js';
+import { GROUPES } from './zones.js';
+import { ZONES, ALIAS, voisines } from './precis.js';
 import { DETAILS, SOURCES } from './details.js';
 import { makeProp } from './props.js';
 
@@ -9,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('view'), stage = $('stage'), panel = $('panel');
-const state = { zone: null, side: 1, move: null, time: 0, playing: true, step: -1 };
+const state = { zone: null, side: 1, move: null, time: 0, playing: true, step: -1, spot: null };
 const EXPLORE = { ...REST, armL: { hang: [0.2, 0.05] }, armR: { hang: [-0.2, 0.05] }, legL: { at: [0.13, 0, 0.02], dir: [0.15, 0, 1] }, legR: { at: [-0.13, 0, 0.02], dir: [-0.15, 0, 1] } };
 
 let renderer, scene, camera, orbit, body, pick, clip = null, props = [], fly = null, dirty = true;
@@ -17,13 +18,10 @@ let renderer, scene, camera, orbit, body, pick, clip = null, props = [], fly = n
 // ---------------------------------------------------------------- liste et panneau
 for (const g of GROUPES) {
   const og = el('optgroup', { label: g });
-  for (const [k, z] of Object.entries(ZONES)) if (z.groupe === g) {
-    if (z.cotes) for (const [s, n] of [['g', 'gauche'], ['d', 'droit']]) og.append(el('option', { value: `${k}-${s}`, textContent: `${z.nom}, côté ${n}` }));
-    else og.append(el('option', { value: k, textContent: z.nom }));
-  }
+  for (const [k, z] of Object.entries(ZONES)) if (z.groupe === g) og.append(el('option', { value: k, textContent: z.nom }));
   $('list').append(og);
 }
-$('list').onchange = (e) => { if (e.target.value) location.hash = e.target.value; };
+$('list').onchange = (e) => { if (e.target.value) location.hash = zoneHash(e.target.value, state.side); };
 
 const zoneHash = (z = state.zone, s = state.side) => (ZONES[z].cotes ? `${z}-${s > 0 ? 'g' : 'd'}` : z);
 const label = (z, s) => ZONES[z].nom + (ZONES[z].cotes ? `, côté ${s > 0 ? 'gauche' : 'droit'}` : '');
@@ -32,6 +30,9 @@ function renderPanel() {
   const z = ZONES[state.zone], ex = EXERCISES[state.move];
   const title = el('h2', { textContent: z.nom, tabIndex: -1 });
   const kids = [title];
+  const near = el('div', { className: 'near' }, el('p', { textContent: `Pas tout à fait là ? ${z.regionNom} :` }));
+  for (const k of voisines(state.zone)) near.append(el('button', { type: 'button', textContent: ZONES[k].nom, onclick: () => { location.hash = zoneHash(k); } }));
+  if (near.children.length > 1) kids.push(near);
   if (z.cotes || ex.lateral) {
     const wrap = el('div', { className: 'sides', role: 'group', ariaLabel: 'Côté' });
     for (const [s, n] of [[1, 'Gauche'], [-1, 'Droite']]) {
@@ -93,7 +94,7 @@ function openMove(zone, side, id) {
   Object.assign(state, { zone, side, move: id, step: -1, playing: !calmMotion });
   document.body.dataset.mode = 'move';
   document.title = `${EXERCISES[id].nom} · Où ça tire ?`;
-  $('list').value = zoneHash();
+  $('list').value = zone;
   $('back').hidden = $('play').hidden = $('caption').hidden = false;
   $('turn').hidden = true; $('tag').hidden = true;
   $('play').textContent = state.playing ? 'Pause' : 'Lire';
@@ -106,6 +107,9 @@ function openMove(zone, side, id) {
   props.forEach((p) => scene.remove(p));
   props = (ex.props || []).map((p) => makeProp(p, side < 0)); props.forEach((p) => scene.add(p));
   body.paint(body.heat, body.meta.zones.indexOf(zone), ZONES[zone].cotes ? side : 0);
+  // Le point cliqué reste affiché tant qu'on ne quitte pas la zone.
+  if (state.spot?.zone === zone) { const p = state.spot.at; body.uniforms.uSpot.value.set(Math.abs(p.x) * (ZONES[zone].cotes ? side : Math.sign(p.x)), p.y, p.z, state.spot.r); }
+  else { state.spot = null; body.uniforms.uSpot.value.w = 0; }
   body.uniforms.uHeat.value = 0.92; body.uniforms.uHover.value = 0;
   resize(); aim(ex.cam, side); dirty = true;
 }
@@ -117,7 +121,7 @@ function explore() {
   $('back').hidden = $('play').hidden = $('caption').hidden = true; $('turn').hidden = false;
   if (!body) return;
   props.forEach((p) => scene.remove(p)); props = [];
-  body.uniforms.uHeat.value = 0; body.apply(EXPLORE);
+  state.spot = null; body.uniforms.uSpot.value.w = 0; body.uniforms.uHeat.value = 0; body.apply(EXPLORE);
   resize(); aim([0, 4, 3.5, [0, 0.84, 0]], 1); dirty = true;
 }
 
@@ -178,7 +182,12 @@ function zoneAt(e) {
   const P = pick.geometry.attributes.position, v = new T.Vector3();
   let best = hit.face.a, bd = 1e9;
   for (const i of [hit.face.a, hit.face.b, hit.face.c]) { const d = v.fromBufferAttribute(P, i).distanceToSquared(hit.point); if (d < bd) { bd = d; best = i; } }
-  return { zone: body.meta.zones[body.region[best]], side: hit.point.x >= 0 ? 1 : -1 };
+  // Position du clic ramenée à la pose de repos, pour suivre la peau pendant le geste.
+  const { a, b, c } = hit.face, V = (i) => new T.Vector3().fromBufferAttribute(P, i), R = (i) => new T.Vector3().fromArray(body.P, i * 3), w = new T.Vector3();
+  T.Triangle.getBarycoord(hit.point, V(a), V(b), V(c), w);
+  const at = R(a).multiplyScalar(w.x).addScaledVector(R(b), w.y).addScaledVector(R(c), w.z);
+  const zone = body.meta.zones[body.region[best]];
+  return { zone, side: hit.point.x >= 0 ? 1 : -1, at };
 }
 let down = null, hovered = '';
 function hover(e) {
@@ -201,14 +210,17 @@ function bindPointer() {
   canvas.addEventListener('pointerdown', (e) => { down = e.isPrimary ? [e.clientX, e.clientY] : null; });
   canvas.addEventListener('pointerup', (e) => {
     if (!down || state.move || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
-    const z = zoneAt(e); if (z) location.hash = zoneHash(z.zone, z.side);
+    const z = zoneAt(e); if (z) state.spot = { zone: z.zone, at: z.at, r: /main|poignet|pouce|orteils|voute|talon|pied|machoire|tete/.test(ZONES[z.zone].region) ? 0.012 : 0.022 };
+    if (z) location.hash = zoneHash(z.zone, z.side);
   });
 }
 
 // ---------------------------------------------------------------- adresse : #zone-g/geste
 function route() {
   const [z, m] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const [, name, s] = z.match(/^([a-z]+?)(?:-([gd]))?$/) || [];
+  let [, name, s] = z.match(/^([a-z]+?)(?:-([gd]))?$/) || [];
+  const old = !Object.hasOwn(ZONES, name || '') && Object.hasOwn(ALIAS, name || '');
+  if (old) name = Object.keys(ZONES).find((k) => ZONES[k].region === name && ZONES[k].gestes.includes(m)) || ALIAS[name];
   if (!Object.hasOwn(ZONES, name || '')) return explore();
   const side = s ? (s === 'g' ? 1 : -1) : ZONES[name].cotes ? 1 : state.side;
   openMove(name, side, ZONES[name].gestes.includes(m) ? m : ZONES[name].gestes[0]);
@@ -231,7 +243,7 @@ function initScene() {
   const floor = new T.Mesh(new T.CircleGeometry(6, 48), new T.ShadowMaterial({ opacity: 0.2 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.009; floor.receiveShadow = true; scene.add(floor);
   orbit = new T.OrbitControls(camera, canvas);
-  Object.assign(orbit, { enablePan: false, enableDamping: true, dampingFactor: 0.12, minDistance: 0.8, maxDistance: 6.5, maxPolarAngle: 1.62 });
+  Object.assign(orbit, { enablePan: false, enableDamping: true, dampingFactor: 0.12, zoomToCursor: true, minDistance: 0.45, maxDistance: 6.5, maxPolarAngle: 1.62 });
   orbit.addEventListener('start', () => { if (fly) fly.k = 1; });
   orbit.addEventListener('change', () => { dirty = true; });
 }
@@ -252,7 +264,7 @@ function loop() {
     }
     orbit.update();
     if (clip) { if (state.playing) { state.time += dt; dirty = true; } if (dirty) animate(); }
-    if (dirty) { renderer.render(scene, camera); dirty = false; if (!clip) $('turn').textContent = isBack() ? 'Voir de face' : 'Voir de dos'; }
+    if (dirty) { document.body.classList.toggle('zoomed', !clip && camera.position.distanceTo(orbit.target) < 2.6); renderer.render(scene, camera); dirty = false; if (!clip) $('turn').textContent = isBack() ? 'Voir de face' : 'Voir de dos'; }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -265,8 +277,8 @@ function loop() {
     body.apply(EXPLORE); pick = body.pickMesh(); pick.updateMatrixWorld();
     bindPointer(); new ResizeObserver(resize).observe(stage);
     resize(); route(); loop();
-    $('load').hidden = true; if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Touchez l’endroit douloureux. Glissez pour tourner.';
-    else $('hint').textContent = 'Cliquez sur l’endroit douloureux. Glissez pour tourner.';
+    $('load').hidden = true; if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Touchez l’endroit exact de la douleur. Glissez pour tourner, écartez deux doigts pour zoomer.';
+    else $('hint').textContent = 'Cliquez sur l’endroit exact de la douleur. Glissez pour tourner, molette pour zoomer.';
   } catch (err) {
     console.error(err); body = null; route();
     $('load').replaceChildren(el('p', { className: 'fail', textContent: 'Le corps en 3D ne peut pas s’afficher sur cet appareil. Choisissez une zone dans la liste : les consignes restent disponibles.' }));

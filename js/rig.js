@@ -32,8 +32,8 @@ const bend = ([f, t, s], k = 1) => new T.Quaternion().setFromEuler(new T.Euler(f
 
 export async function loadBody() {
   const [meta, buf] = await Promise.all([
-    fetch('assets/body.json').then((r) => r.json()),
-    fetch('assets/body.bin').then((r) => r.arrayBuffer()),
+    fetch('assets/body.json?v=3').then((r) => r.json()),
+    fetch('assets/body.bin?v=3').then((r) => r.arrayBuffer()),
   ]);
   return new Body(meta, buf);
 }
@@ -49,6 +49,7 @@ class Body {
     this.si = take(Uint8Array, n * 4);
     this.sw = take(Uint8Array, n * 4);
     this.region = take(Uint8Array, n);
+    const nrm = Float32Array.from(take(Int8Array, n * 3), (x) => x / 127);
 
     // --- squelette ---
     this.id = {}; meta.bones.forEach((b, i) => { this.id[b.name] = i; });
@@ -75,7 +76,7 @@ class Body {
     this.heat = new T.BufferAttribute(new Float32Array(n), 1);
     this.hover = new T.BufferAttribute(new Float32Array(n), 1);
     g.setAttribute('aHeat', this.heat); g.setAttribute('aHover', this.hover);
-    g.computeVertexNormals();
+    g.setAttribute('normal', new T.BufferAttribute(nrm, 3));
     this.N = g.attributes.normal.array;
 
     // Respiration : gonflement du ventre.
@@ -89,13 +90,13 @@ class Body {
     g.morphAttributes.position = [new T.BufferAttribute(m, 3)];
     g.morphTargetsRelative = true;
 
-    this.uniforms = { uHeat: { value: 0 }, uCalm: { value: 0 }, uHover: { value: 0 } };
+    this.uniforms = { uHeat: { value: 0 }, uCalm: { value: 0 }, uHover: { value: 0 }, uSpot: { value: new T.Vector4(0, 0, 0, 0) } };
     const mat = new T.MeshStandardMaterial({ color: 0xe6d9c9, roughness: 0.78 });
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.uniforms);
       s.vertexShader = 'attribute float aHeat, aHover; varying vec2 vMark; varying vec3 vRest;\n' + s.vertexShader
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMark = vec2(aHeat, aHover); vRest = position;');
-      s.fragmentShader = 'uniform float uHeat, uCalm, uHover; varying vec2 vMark; varying vec3 vRest;\n' + s.fragmentShader
+      s.fragmentShader = 'uniform float uHeat, uCalm, uHover; uniform vec4 uSpot; varying vec2 vMark; varying vec3 vRest;\n' + s.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
           // Tenue : short et débardeur tracés d'après la position au repos.
           float ax = abs(vRest.x), y = vRest.y, e = 0.0012;
@@ -107,7 +108,13 @@ class Body {
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.33, 0.47, 0.46), top);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.90, 0.42, 0.25), 0.55 * uHover * smoothstep(0.3, 0.7, vMark.y));
           vec3 hot = mix(vec3(0.86, 0.09, 0.03), vec3(0.10, 0.50, 0.42), uCalm);
-          diffuseColor.rgb = mix(diffuseColor.rgb, hot, uHeat * (1.0 - 0.45 * sin(3.1416 * uCalm)) * smoothstep(0.08, 0.85, vMark.x));`);
+          diffuseColor.rgb = mix(diffuseColor.rgb, hot, uHeat * (1.0 - 0.45 * sin(3.1416 * uCalm)) * smoothstep(0.08, 0.85, vMark.x) * (uSpot.w > 0.0 ? 0.42 : 1.0));
+          // Point exact cliqué : cœur vif et anneau.
+          if (uSpot.w > 0.0) {
+            float d = distance(vRest, uSpot.xyz) / uSpot.w;
+            diffuseColor.rgb = mix(diffuseColor.rgb, hot, uHeat * (1.0 - smoothstep(0.35, 1.0, d)));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), 0.75 * uHeat * (1.0 - smoothstep(0.05, 0.11, abs(d - 1.0))));
+          }`);
     };
     this.mesh = new T.SkinnedMesh(g, mat);
     this.mesh.add(this.bones[0]);
