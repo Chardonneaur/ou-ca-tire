@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Où ça tire ? Des gestes animés pour soulager les tensions</title>
+<meta name="description" content="Touchez l’endroit douloureux sur un corps en 3D et suivez les gestes animés qui aident à relâcher la tension.">
+<meta name="theme-color" content="#cfdcd8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23132b30'/><circle cx='16' cy='16' r='6' fill='%23d9472b'/></svg>">
+<link rel="preload" href="assets/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="explore">
+<main id="stage">
+  <canvas id="view" aria-label="Corps humain en 3D. Touchez une zone, ou utilisez la liste des zones."></canvas>
+  <header id="intro">
+    <h1>Où ça tire&nbsp;?</h1>
+    <p id="hint">Touchez l’endroit douloureux.</p>
+    <label class="pick"><span class="sr">Choisir une zone dans la liste</span>
+      <select id="list"><option value="">Choisir dans la liste</option></select></label>
+  </header>
+  <button id="back" class="btn" hidden>Changer de zone</button>
+  <div id="tag" hidden></div>
+  <p id="caption" aria-live="polite" hidden></p>
+  <div id="tools">
+    <button id="turn" class="btn">Voir de dos</button>
+    <button id="play" class="btn" hidden>Pause</button>
+  </div>
+  <p id="load" role="status">Chargement du corps…</p>
+</main>
+<aside id="panel" aria-label="Gestes proposés" hidden></aside>
+<footer id="legal">
+  <p>Informations générales, qui ne remplacent pas un avis médical. Arrêtez un geste s’il fait mal.</p>
+</footer>
+<script type="module" src="js/app.js"></script>
+<noscript>Cette page a besoin de JavaScript pour afficher le corps en 3D.</noscript>
+</body>
+</html>
