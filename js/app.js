@@ -55,6 +55,7 @@ function renderPanel() {
     list.append(li);
   }
   kids.push(list);
+  kids.push(el('p', { className: 'note legal', textContent: document.querySelector('#legal p').textContent }));
   const same = panel.dataset.zone === state.zone, top = panel.scrollTop;
   panel.replaceChildren(...kids); panel.hidden = false; panel.dataset.zone = state.zone;
   panel.scrollTop = same ? top : 0;

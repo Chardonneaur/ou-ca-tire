@@ -69,6 +69,7 @@ body[data-mode="move"] #intro { display: none; }
 }
 .steps button:hover { color: var(--ink); }
 .steps button[aria-current="step"] { color: var(--ink); font-weight: 600; border-color: var(--calm); }
+#panel .legal { display: none; margin: 1.2rem 0 0; font-size: .875rem; }
 .fail { padding: 1rem; background: var(--paper); border-radius: .6rem; max-width: 24rem; }
 
 #legal { grid-column: 1 / -1; background: var(--ink); color: #e3ecea; font-size: .875rem; padding: .5rem 1rem; text-align: center; }
@@ -84,4 +85,5 @@ body[data-mode="move"] #intro { display: none; }
   #caption { top: .7rem; font-size: 1rem; }
   #legal { font-size: .78rem; padding: .4rem .8rem; }
   body[data-mode="move"] #legal { display: none; }
+  #panel .legal { display: block; }
 }
