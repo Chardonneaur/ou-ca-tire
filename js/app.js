@@ -2,6 +2,7 @@ import * as T from '../vendor/three.js';
 import { loadBody, mirror, REST } from './rig.js';
 import { EXERCISES } from './exercises.js';
 import { ZONES, GROUPES } from './zones.js';
+import { DETAILS, SOURCES } from './details.js';
 import { makeProp } from './props.js';
 
 const $ = (id) => document.getElementById(id);
@@ -50,11 +51,17 @@ function renderPanel() {
     if (open) {
       const steps = el('ol', { className: 'steps' });
       m.frames.forEach((f, i) => { if (f.say) steps.append(el('li', {}, Object.assign(el('button', { type: 'button', textContent: f.say, onclick: () => seekStep(i) }), { step: i }))); });
-      li.append(el('div', { className: 'detail' }, el('p', { textContent: m.but }), steps));
+      const dl = el('dl', { className: 'tips' });
+      ['Ce que vous devez sentir', 'À éviter', 'Version plus facile'].forEach((t, i) => dl.append(el('dt', { textContent: t }), el('dd', { textContent: DETAILS[id][i] })));
+      li.append(el('div', { className: 'detail' }, el('p', { textContent: m.but }), steps, dl));
     }
     list.append(li);
   }
   kids.push(list);
+  const src = el('ul');
+  for (const [t, href] of SOURCES[z.groupe]) src.append(el('li', {}, el('a', { href, textContent: t, target: '_blank', rel: 'noopener' })));
+  kids.push(el('details', { className: 'sources' }, el('summary', { textContent: 'Pour aller plus loin' }),
+    el('p', { textContent: 'Sources comparées pour les durées et les répétitions, qui varient de l’une à l’autre. Elles ne décrivent pas tous les gestes présentés ici.' }), src));
   kids.push(el('p', { className: 'note legal', textContent: document.querySelector('#legal p').textContent }));
   const same = panel.dataset.zone === state.zone, top = panel.scrollTop;
   panel.replaceChildren(...kids); panel.hidden = false; panel.dataset.zone = state.zone;
@@ -140,7 +147,7 @@ function animate() {
 
 // ---------------------------------------------------------------- caméra
 function aim([az, elv, dist, at], side) {
-  const a = az * side * Math.PI / 180, e = elv * Math.PI / 180, narrow = Math.max(1, 0.82 / camera.aspect);
+  const a = az * side * Math.PI / 180, e = elv * Math.PI / 180, narrow = Math.max(!state.move && stage.clientWidth < 800 ? 1.4 : 1, 0.82 / camera.aspect);
   const target = new T.Vector3(at[0] * side, at[1], at[2]);
   const d = dist * (state.move ? 1.2 : 1) * narrow;
   const pos = target.clone().add(new T.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(d));

@@ -389,6 +389,281 @@ export const EXERCISES = {
       { t: 1.4, hold: 3.2, say: 'Tirez-les vers le tibia jusqu’à sentir la voûte s’étirer.', rot: [9, 0, 0], ...four(35), armR: toeGrab() },
     ],
   },
+  // ------------------------------------------------------------------ compléments
+  'rotation-tete': {
+    nom: 'Regarder derrière soi', dose: '5 fois de chaque côté, 5 à 10 s', but: 'Entretient la rotation du cou, utile quand la nuque est raide.',
+    cam: [0, 8, 1.8, [0, 1.0, 0]], props: [CHAISE], base: ASSIS,
+    frames: [
+      { t: 1.4, hold: 0.5, say: 'Assis droit, menton à l’horizontale, épaules relâchées.' },
+      { t: 1.8, hold: 2, say: 'Tournez lentement la tête, comme pour regarder par-dessus l’épaule. Tenez.', neck: [0, 30, 0], head: [0, 32, 0] },
+      { t: 1.8, hold: 0.4, say: 'Revenez au centre en soufflant.' },
+      { t: 1.8, hold: 2, say: 'Faites la même chose de l’autre côté, sans hausser l’épaule.', neck: [0, -30, 0], head: [0, -32, 0] },
+    ],
+  },
+  'resistance-nuque': {
+    nom: 'Pousser sans bouger', dose: '5 fois 5 s par direction', but: 'Renforce la nuque en douceur, sans mouvement.',
+    cam: [38, 6, 1.7, [0, 1.02, 0]], props: [CHAISE], base: ASSIS, lateral: true,
+    frames: [
+      { t: 1.5, hold: 0.5, say: 'Posez la paume sur le front, tête droite.', armL: { touch: [0.02, 1.6, 0.14], fingers: [-1, 0.5, 0], pole: [1, -0.7, 0.3], curl: 0.1 } },
+      { t: 0.6, hold: 2.6, say: 'Poussez le front contre la main, qui résiste. Rien ne bouge. Tenez 5 s.', neck: [2, 0, 0], head: [2, 0, 0], armL: { touch: [0.02, 1.6, 0.14], fingers: [-1, 0.5, 0], pole: [1, -0.7, 0.3], curl: 0.1 } },
+      { t: 1.6, hold: 0.5, say: 'Placez la paume sur le côté de la tête, au-dessus de l’oreille.', armL: { touch: [0.075, 1.6, 0.04], fingers: [0, 1, -0.2], pole: [1, -0.6, 0.1], curl: 0.1 } },
+      { t: 0.6, hold: 2.6, say: 'Poussez la tête contre la main sans l’incliner. Tenez 5 s, puis relâchez.', neck: [0, 0, 1.5], head: [0, 0, 1.5], armL: { touch: [0.075, 1.6, 0.04], fingers: [0, 1, -0.2], pole: [1, -0.6, 0.1], curl: 0.1 } },
+    ],
+  },
+  'pincer-trapeze': {
+    nom: 'Pétrir le trapèze', dose: '1 à 2 min', lateral: true, but: 'Relâche un trapèze dur au toucher.',
+    cam: [14, 10, 1.6, [0.03, 1.02, 0]], props: [CHAISE], base: ASSIS,
+    frames: [
+      { t: 1.5, hold: 0.6, say: 'Posez la main opposée sur le muscle, entre le cou et l’épaule.', armR: trap(0) },
+      { t: 0.5, hold: 3.6, say: 'Attrapez le muscle entre la paume et les doigts, puis pétrissez lentement.', armR: trap(0.01, 0.5) },
+      { t: 1.2, hold: 2.6, say: 'Gardez la pression et inclinez doucement la tête à l’opposé, en soufflant.', neck: [0, 0, -14], head: [0, 0, -8], armR: trap(0, 0.5) },
+    ],
+  },
+  'serrer-omoplates': {
+    nom: 'Serrer les omoplates', dose: '10 fois 5 à 10 s', but: 'Réveille les muscles qui tiennent le haut du dos droit.',
+    cam: [150, 10, 2.1, [0, 1.12, 0]], base: DEBOUT,
+    frames: [
+      { t: 1.4, hold: 0.6, say: 'Debout, coudes pliés à angle droit, près du corps.', ...elbows(0.2, 0.36, 0) },
+      { t: 1.4, hold: 2.8, say: 'Tirez les coudes en arrière et rapprochez les omoplates. Tenez.', ...elbows(0.27, 0.13, 0.25), ...both('shrug', [-5, -20]), thorax: [-6, 0, 0] },
+      { t: 1.6, hold: 0.4, say: 'Relâchez lentement, sans laisser les épaules monter.', ...elbows(0.2, 0.36, 0) },
+    ],
+  },
+  'ange-mur': {
+    nom: 'L’ange contre le mur', dose: '8 à 10 fois, lentement', but: 'Redonne de la mobilité au haut du dos et aux épaules.',
+    cam: [28, 6, 2.7, [0, 1.1, 0]], props: [{ type: 'wall', at: [0, 0, -0.14] }], base: DEBOUT,
+    frames: [
+      { t: 1.5, hold: 0.7, say: 'Dos au mur, bras en chandelier, dos des mains vers le mur.', ...angel(0.4, 1.52) },
+      { t: 2.4, hold: 0.8, say: 'Glissez les mains vers le haut, côtes basses.', ...angel(0.27, 1.8) },
+      { t: 2.4, hold: 0.6, say: 'Redescendez en serrant les omoplates vers le bas.', ...angel(0.42, 1.46), ...both('shrug', [-4, -6]) },
+    ],
+  },
+  'rotation-externe': {
+    nom: 'Ouvrir la porte', dose: '2 à 3 séries de 10', lateral: true, but: 'Renforce la coiffe des rotateurs, qui stabilise l’épaule.',
+    cam: [14, 14, 2.0, [0.05, 1.12, 0]], base: DEBOUT,
+    frames: [
+      { t: 1.4, hold: 0.5, say: 'Coude plié à angle droit, collé au corps, main devant vous.', armL: door(0.12, 0.33, -0.2) },
+      { t: 1.8, hold: 1, say: 'Écartez la main vers l’extérieur sans décoller le coude.', armL: door(0.42, 0.2, 1) },
+      { t: 2, hold: 0.3, say: 'Revenez en freinant le mouvement.', armL: door(0.12, 0.33, -0.2) },
+    ],
+  },
+  'torsion-assise': {
+    nom: 'Tourner le buste assis', dose: '5 à 10 fois de chaque côté', but: 'Assouplit le milieu du dos, souvent figé par la position assise.',
+    cam: [0, 14, 2.2, [0, 0.95, 0]], props: [CHAISE], base: pose(ASSIS, {
+      armL: { touch: [-0.12, 1.31, 0.06], fingers: [-1, 0.3, 0], pole: [0.4, -1, 0.6], curl: 0.1 }, armR: { touch: [0.12, 1.3, 0.06], lift: 0.02, fingers: [1, 0.3, 0], pole: [-0.4, -1, 0.6], curl: 0.1 } }),
+    frames: [
+      { t: 1.5, hold: 0.5, say: 'Assis droit, bras croisés, mains sur les épaules.' },
+      { t: 1.8, hold: 1.4, say: 'Tournez le buste en soufflant, le bassin reste face à vous.', lumbar: [0, 14, 0], thorax: [0, 30, 0] },
+      { t: 1.6, hold: 0.3, say: 'Revenez au centre en inspirant.' },
+      { t: 1.8, hold: 1.4, say: 'Tournez de l’autre côté, sans élan.', lumbar: [0, -14, 0], thorax: [0, -30, 0] },
+    ],
+  },
+  'extension-dossier': {
+    nom: 'S’ouvrir sur le dossier', dose: '8 à 10 fois', but: 'Redresse le milieu du dos après une longue position penchée.',
+    cam: [74, 6, 2.1, [0, 0.95, 0]], props: [CHAISE], base: pose(ASSIS, { ...headHands() }),
+    frames: [
+      { t: 1.6, hold: 0.6, say: 'Assis au fond de la chaise, mains derrière la tête, coudes ouverts.' },
+      { t: 2, hold: 1.6, say: 'Inspirez et ouvrez la poitrine vers le plafond, par-dessus le dossier.', thorax: [-26, 0, 0], lumbar: [-4, 0, 0], neck: [-3, 0, 0] },
+      { t: 2, hold: 0.5, say: 'Soufflez et revenez, en portant la tête avec les mains.', thorax: [6, 0, 0] },
+    ],
+  },
+  'balle-dos': {
+    nom: 'La balle entre dos et mur', dose: '1 à 2 min par côté', lateral: true, but: 'Masse les points durs entre la colonne et l’omoplate.',
+    cam: [80, 6, 2.5, [0, 1.0, 0]], props: [{ type: 'wall', at: [0, 0, -0.158] }, { type: 'ball', at: [0.075, 1.17, -0.124] }], base: pose(DEBOUT, {
+      legL: { at: [0.12, 0, 0.16] }, legR: { at: [-0.12, 0, 0.16] }, armL: { at: [-0.1, 1.24, 0.17], fingers: [-1, 0.3, 0], palm: [0, 0, -1], pole: [0.5, -1, 0.5] } }),
+    frames: [
+      { t: 1.5, hold: 0.7, say: 'Placez une balle entre le mur et le muscle, jamais sur la colonne.', pos: [0, -0.05, 0] },
+      { t: 2.2, hold: 0.4, say: 'Pliez les genoux : la balle roule lentement le long du muscle.', pos: [0, -0.11, 0] },
+      { t: 2.2, hold: 0.4, say: 'Remontez en gardant une pression supportable.', pos: [0, -0.02, 0] },
+      { t: 1.4, hold: 2, say: 'Arrêtez-vous 20 s sur un point sensible et respirez.', pos: [0, -0.06, 0] },
+    ],
+  },
+  'massage-avant-bras': {
+    nom: 'Masser l’avant-bras', dose: '2 min', lateral: true, but: 'Détend les muscles qui relèvent la main et les doigts.',
+    cam: [30, 20, 1.6, [0.06, 0.85, 0.15]], props: [CHAISE], base: ASSIS,
+    frames: [
+      { t: 1.5, hold: 0.6, say: 'Posez l’avant-bras sur la cuisse, main relâchée.', armR: forearm(0.05) },
+      { t: 1, hold: 3, say: 'Appuyez sur le muscle, juste sous le coude, en petits cercles.', armR: { ...forearm(0.05), rub: [0.01, 0.8] } },
+      { t: 2.6, hold: 0.3, say: 'Glissez lentement vers le poignet en gardant la pression.', armR: forearm(0.17) },
+      { t: 1.4, hold: 0.2, say: 'Revenez au coude sans appuyer, puis recommencez.', armR: { ...forearm(0.05), lift: 0.03 } },
+    ],
+  },
+  'priere': {
+    nom: 'La prière', dose: '3 fois 15 à 30 s', but: 'Étire les deux poignets et le dessous des avant-bras.',
+    cam: [16, 6, 1.6, [0, 1.15, 0.1]], base: DEBOUT,
+    frames: [
+      { t: 1.5, hold: 0.7, say: 'Joignez les paumes devant la poitrine, doigts vers le haut.', ...pray(1.27) },
+      { t: 2.2, hold: 3.2, say: 'Descendez les mains, coudes vers l’extérieur, paumes toujours collées. Tenez.', ...pray(1.12) },
+      { t: 1.4, hold: 0.3, say: 'Remontez les mains pour relâcher.', ...pray(1.27) },
+    ],
+  },
+  'pouce-oppose': {
+    nom: 'Le pouce vers l’auriculaire', dose: '10 répétitions', lateral: true, but: 'Garde le pouce mobile, sans le forcer.',
+    cam: [24, 6, 0.95, [0.17, 1.28, 0.2]], base: DEBOUT,
+    frames: [
+      { t: 1, hold: 0.8, say: 'Ouvrez la main, pouce écarté.', armL: { ...openHand(0), thumb: 0 } },
+      { t: 1.4, hold: 1.2, say: 'Amenez le pouce en travers de la paume, vers l’auriculaire.', armL: { ...openHand(0.12), thumb: 1.25 } },
+      { t: 1.4, hold: 0.4, say: 'Rouvrez en écartant doucement le pouce.', armL: { ...openHand(0), thumb: 0 } },
+    ],
+  },
+  'massage-pouce': {
+    nom: 'Masser la base du pouce', dose: '1 min', lateral: true, but: 'Relâche les muscles de la pince, sollicités par le téléphone.',
+    cam: [10, 26, 1.3, [0.02, 1.12, 0.2]], base: pose(DEBOUT, { armL: { at: [0.07, 1.1, 0.3], fingers: [-0.7, 0.1, 0.7], palm: [0, 1, -0.2], pole: [0.7, -1, -0.3], curl: 0.2 } }),
+    frames: [
+      { t: 1.4, hold: 0.5, say: 'Tournez la paume vers le haut, main détendue.' },
+      { t: 1.4, hold: 4, say: 'Avec l’autre main, massez la partie charnue sous le pouce, en cercles.', armR: { near: 'finger1-1_L', touch: [0, 0.01, 0.03], tip: 1, world: 1, fingers: [1, -0.3, 0.2], pole: [-1, -0.6, 0], curl: 0.3, rub: [0.008, 0.8] } },
+    ],
+  },
+  'bascule-bassin': {
+    nom: 'La bascule du bassin', dose: '10 fois 5 s', but: 'Remet le bas du dos en mouvement, même quand il est très raide.',
+    cam: [74, 8, 2.2, [0, 0.2, -0.05]], props: [TAPIS], base: DOS,
+    frames: [
+      { t: 1.5, hold: 0.5, say: 'Sur le dos, genoux pliés, pieds à plat.' },
+      { t: 1.6, hold: 2.2, say: 'Serrez le ventre et plaquez le bas du dos au sol. Tenez 5 s.', rot: [-101, 0, 0], lumbar: [13, 0, 0] },
+      { t: 1.8, hold: 0.8, say: 'Relâchez : le bas du dos se creuse légèrement.', rot: [-82, 0, 0], lumbar: [-11, 0, 0], pos: [0, -0.835, 0] },
+    ],
+  },
+  'pont': {
+    nom: 'Le pont', dose: '2 à 3 séries de 10', but: 'Renforce les fessiers, qui soulagent le bas du dos.',
+    cam: [72, 8, 2.4, [0, 0.28, -0.05]], props: [TAPIS], base: DOS,
+    frames: [
+      { t: 1.5, hold: 0.5, say: 'Sur le dos, genoux pliés, pieds écartés de la largeur du bassin.' },
+      { t: 2, hold: 1.8, say: 'Serrez les fesses et montez le bassin, jusqu’à aligner épaules, hanches et genoux.', pos: [0, -0.585, -0.05], rot: [-117, 0, 0], neck: [22, 0, 0], head: [6, 0, 0] },
+      { t: 2.4, hold: 0.4, say: 'Redescendez lentement, le dos se repose de haut en bas.' },
+    ],
+  },
+  'bras-jambe': {
+    nom: 'Bras et jambe opposés', dose: '8 à 10 fois de chaque côté', lateral: true, but: 'Apprend au dos à rester stable quand les membres bougent.',
+    cam: [74, 10, 2.9, [0, 0.42, 0.05]], props: [TAPIS], base: QUATRE,
+    frames: [
+      { t: 1.4, hold: 0.6, say: 'À quatre pattes, ventre légèrement serré, dos plat.' },
+      { t: 2, hold: 2.2, say: 'Tendez un bras devant et la jambe opposée derrière, sans creuser le dos.', armL: { at: [0.17, 0.62, 0.98], fingers: [0, 0, 1], palm: [-1, 0, 0], pole: [1, -0.5, 0], curl: 0.05 }, legR: { at: [-0.1, 0.47, -0.84], ankle: 1, dir: [0, -1, -0.15], up: [0, -0.15, 1], pole: [0, -1, 0] } },
+      { t: 1.8, hold: 0.4, say: 'Revenez en contrôlant, puis changez de côté.' },
+    ],
+  },
+  'extension-debout': {
+    nom: 'Se cambrer debout', dose: '5 à 10 fois, plusieurs fois par jour', but: 'Compense les longues périodes assises ou penchées.',
+    cam: [76, 6, 2.6, [0, 0.95, 0]], base: pose(DEBOUT, { ...backHands() }),
+    frames: [
+      { t: 1.5, hold: 0.7, say: 'Debout, pieds écartés, mains dans le creux du dos.' },
+      { t: 2, hold: 1.4, say: 'Penchez le buste en arrière en gardant les genoux tendus.', pos: [0, 0, 0.05], rot: [-5, 0, 0], lumbar: [-18, 0, 0], thorax: [-10, 0, 0], neck: [-3, 0, 0] },
+      { t: 1.8, hold: 0.4, say: 'Redressez-vous en soufflant.' },
+    ],
+  },
+  'jambe-cote': {
+    nom: 'Lever la jambe de côté', dose: '2 à 3 séries de 10', lateral: true, but: 'Renforce le moyen fessier, sur le côté de la hanche.',
+    cam: [16, 6, 2.9, [0.05, 0.85, 0]], props: [{ type: 'chair', at: [-0.1, 0, 0.58], turn: 0 }], base: pose(DEBOUT, { ...rail() }),
+    frames: [
+      { t: 1.4, hold: 0.5, say: 'Debout, mains sur un appui, buste bien droit.' },
+      { t: 1.8, hold: 1.2, say: 'Écartez la jambe sur le côté, pointe de pied vers l’avant.', pos: [-0.04, 0, 0], legL: { at: [0.36, 0.13, 0], ankle: 1, dir: [0.05, 0, 1], up: [-0.38, 1, 0] } },
+      { t: 2, hold: 0.3, say: 'Redescendez lentement, sans pencher le buste.' },
+    ],
+  },
+  'jambes-croisees': {
+    nom: 'Croiser et s’incliner', dose: '3 fois 30 s', lateral: true, but: 'Étire le côté de la hanche et de la cuisse.',
+    cam: [6, 6, 2.9, [0, 0.95, 0]], base: pose(DEBOUT, { pos: [0, -0.012, 0] }),
+    frames: [
+      { t: 1.6, hold: 0.7, say: 'Croisez la jambe douloureuse derrière l’autre.', ...crossLegs() },
+      { t: 1.8, hold: 0.7, say: 'Levez le bras du même côté.', ...crossLegs(), armL: { at: [0.1, 1.85, 0.03], in: 'spine01', fingers: [-0.1, 1, 0], palm: [-1, 0, 0], pole: [1, 0.3, 0] } },
+      { t: 2, hold: 3.2, say: 'Inclinez le buste à l’opposé et poussez la hanche vers l’extérieur. Tenez.', ...crossLegs(), pos: [0.06, -0.015, 0], lumbar: [0, 0, -18], thorax: [0, 0, -14], neck: [0, 0, -4], armL: { at: [0.05, 1.85, 0.03], in: 'spine01', fingers: [-0.3, 1, 0], palm: [-1, -0.3, 0], pole: [1, 0.3, 0] } },
+    ],
+  },
+  'genou-oppose': {
+    nom: 'Le genou vers l’épaule opposée', dose: '3 fois 20 à 30 s', lateral: true, but: 'Étire le piriforme, au fond de la fesse.',
+    cam: [54, 22, 2.4, [0, 0.25, -0.12]], props: [TAPIS], base: DOS,
+    frames: [
+      { t: 1.5, hold: 0.5, say: 'Sur le dos, genoux pliés.' },
+      { t: 1.8, hold: 0.6, say: 'Ramenez un genou vers vous et tenez-le avec les deux mains.', legL: { at: [0.09, 0.45, 0.06], ankle: 1, dir: [0, 0.25, 1], up: [0, 1, -0.25], pole: [0.1, 0.8, -1] }, ...holdOne() },
+      { t: 1.8, hold: 3.2, say: 'Tirez-le doucement en diagonale, vers l’épaule opposée. Tenez.', legL: { at: [0.05, 0.47, 0.0], ankle: 1, dir: [0.1, 0.25, 1], up: [0, 1, -0.25], pole: [-0.32, 0.8, -1] }, ...holdOne() },
+    ],
+  },
+  'ischios-allonge': {
+    nom: 'La jambe vers le plafond', dose: '3 fois 30 s', lateral: true, but: 'Étire l’arrière de la cuisse sans charger le dos.',
+    cam: [70, 10, 2.6, [0, 0.38, -0.08]], props: [TAPIS], base: DOS,
+    frames: [
+      { t: 1.6, hold: 0.6, say: 'Sur le dos, attrapez l’arrière d’une cuisse avec les deux mains.', legL: { at: [0.1, 0.42, 0.3], ankle: 1, dir: [0, 0.4, 1], up: [0, 1, -0.4], pole: [0, 1, -0.6] }, ...holdThigh() },
+      { t: 2.4, hold: 3.4, say: 'Tendez le genou vers le plafond jusqu’à sentir l’étirement. Tenez.', legL: { at: [0.1, 0.83, 0.13], ankle: 1, dir: [0, 0.25, -1], up: [0, -1, -0.25], pole: [0, 0.3, -1] }, ...holdThigh() },
+      { t: 1.6, hold: 0.3, say: 'Pliez le genou pour relâcher.', legL: { at: [0.1, 0.42, 0.3], ankle: 1, dir: [0, 0.4, 1], up: [0, 1, -0.4], pole: [0, 1, -0.6] }, ...holdThigh() },
+    ],
+  },
+  'ecraser-serviette': {
+    nom: 'Écraser la serviette', dose: '10 fois 5 à 10 s', lateral: true, but: 'Réveille le quadriceps sans plier le genou.',
+    cam: [60, 14, 2.5, [0, 0.35, 0.25]], props: [TAPIS, { type: 'roll', at: [0.12, 0.004, 0.4] }], base: pose(SOL, {
+      rot: [-10, 0, 0], armL: propHand(1), armR: propHand(-1), legR: { at: [-0.13, 0, 0.42], pole: [0, 1, 0.3] } }),
+    frames: [
+      { t: 1.5, hold: 0.7, say: 'Assis au sol, une serviette roulée sous le genou.', legL: { at: [0.12, 0.062, 0.765], ankle: 1, dir: [0, 1, 0.35], up: [0, 0.35, -1], pole: [0, 1, 0] } },
+      { t: 1.2, hold: 2.8, say: 'Appuyez le genou vers le sol et ramenez la pointe du pied vers vous. Tenez.', legL: { at: [0.12, 0.085, 0.785], ankle: 1, dir: [0, 1, -0.15], up: [0, -0.15, -1], pole: [0, 1, 0] } },
+      { t: 1, hold: 0.8, say: 'Relâchez complètement la cuisse.', legL: { at: [0.12, 0.062, 0.765], ankle: 1, dir: [0, 1, 0.35], up: [0, 0.35, -1], pole: [0, 1, 0] } },
+    ],
+  },
+  'demi-squat': {
+    nom: 'La petite flexion', dose: '2 à 3 séries de 10', but: 'Renforce cuisses et fessiers pour décharger le genou.',
+    cam: [68, 6, 2.8, [0, 0.8, 0.1]], props: [{ type: 'chair', at: [0, 0, 0.61], turn: 0 }], base: pose(DEBOUT, { ...rail(0.37, 0.15) }),
+    frames: [
+      { t: 1.4, hold: 0.5, say: 'Debout, mains sur un appui, pieds écartés de la largeur des épaules.' },
+      { t: 2.2, hold: 1, say: 'Pliez les genoux et reculez les fesses, comme pour vous asseoir.', pos: [0, -0.17, -0.12], rot: [24, 0, 0], neck: [-8, 0, 0] },
+      { t: 1.8, hold: 0.4, say: 'Remontez en poussant dans les talons.' },
+    ],
+  },
+  'masser-cuisse': {
+    nom: 'Masser la cuisse', dose: '2 min', lateral: true, but: 'Relâche le quadriceps après l’effort.',
+    cam: [40, 16, 2.0, [0.05, 0.75, 0.15]], props: [CHAISE], base: ASSIS,
+    frames: [
+      { t: 1.5, hold: 0.5, say: 'Assis, posez les deux mains sur la cuisse, près du genou.', ...thighHands(0.57) },
+      { t: 2.8, hold: 0.3, say: 'Remontez lentement vers la hanche en appuyant avec les paumes.', ...thighHands(0.67) },
+      { t: 1.5, hold: 0.2, say: 'Revenez vers le genou sans appuyer.', ...thighHands(0.57, 0.02) },
+    ],
+  },
+  'fente-laterale': {
+    nom: 'La fente sur le côté', dose: '3 fois 20 à 30 s', lateral: true, but: 'Étire l’intérieur de la cuisse, debout.',
+    cam: [6, 8, 3.0, [0, 0.75, 0]], base: DEBOUT,
+    frames: [
+      { t: 1.6, hold: 0.7, say: 'Écartez largement les pieds, pointes vers l’avant.', pos: [0, -0.08, 0], legL: { at: [0.4, 0, 0], dir: [0.15, 0, 1] }, legR: { at: [-0.4, 0, 0], dir: [-0.15, 0, 1] } },
+      { t: 2, hold: 3.2, say: 'Pliez le genou du côté sain et gardez l’autre jambe tendue. Tenez.', pos: [-0.2, -0.18, -0.06], rot: [18, 0, 0], neck: [-6, 0, 0], legL: { at: [0.4, 0, 0], dir: [0.15, 0, 1] }, legR: { at: [-0.4, 0, 0], dir: [-0.2, 0, 1], pole: [-0.35, 0, 1] }, armR: thigh(-1), armL: { touch: [0.05, 0.68, 0.13], fingers: [-0.5, -1, 0], pole: [1, -0.2, -0.4], curl: 0.1 } },
+    ],
+  },
+  'mollet-flechi': {
+    nom: 'Pousser le mur, genou plié', dose: '3 fois 30 s', lateral: true, but: 'Étire le soléaire, le muscle profond du mollet, près du tendon d’Achille.',
+    cam: [72, 6, 2.9, [0, 0.8, 0.1]], props: [{ type: 'wall', at: [0, 0, 0.52], turn: 180 }], base: pose(DEBOUT, wallHands()),
+    frames: [
+      { t: 1.6, hold: 0.6, say: 'Face au mur, un petit pas en arrière avec la jambe douloureuse.', pos: [0, -0.03, 0], legL: { at: [0.1, 0, -0.2] }, legR: { at: [-0.1, 0, 0.14] } },
+      { t: 2, hold: 3.4, say: 'Pliez les deux genoux en gardant le talon arrière au sol. Tenez.', pos: [0, -0.15, 0.03], rot: [5, 0, 0], neck: [-4, 0, 0], legL: { at: [0.1, 0, -0.2] }, legR: { at: [-0.1, 0, 0.14] } },
+    ],
+  },
+  'lever-pointes': {
+    nom: 'Lever les pointes de pied', dose: '3 séries de 10 à 15', but: 'Renforce l’avant de la jambe, utile contre la périostite.',
+    cam: [62, 8, 2.2, [0, 0.5, 0.25]], props: [CHAISE], base: ASSIS,
+    frames: [
+      { t: 1.2, hold: 0.5, say: 'Assis, pieds à plat, genoux à angle droit.' },
+      { t: 1.2, hold: 1.4, say: 'Levez les pointes de pied, talons au sol. Tenez 2 s.', legL: { at: [0.13, 0.012, 0.4], dir: [0, 0.5, 1], up: [0, 1, -0.5], toes: 12 }, legR: { at: [-0.13, 0.012, 0.4], dir: [0, 0.5, 1], up: [0, 1, -0.5], toes: 12 } },
+      { t: 1.8, hold: 0.3, say: 'Redescendez lentement.' },
+    ],
+  },
+  'equilibre': {
+    nom: 'Tenir sur un pied', dose: '3 fois 30 s', lateral: true, but: 'Rééduque l’équilibre et protège la cheville des entorses.',
+    cam: [32, 6, 2.9, [0, 0.85, 0.1]], props: [{ type: 'chair', at: [0, 0, 0.6], turn: 0 }], base: DEBOUT,
+    frames: [
+      { t: 1.4, hold: 0.7, say: 'Debout, une main posée sur un appui.', armR: rail(0.36, 0.15).armR },
+      { t: 1.8, hold: 1, say: 'Portez le poids sur la jambe à travailler et décollez l’autre pied.', pos: [0.07, 0, 0], legL: { at: [0.1, 0, 0.02] }, legR: { at: [-0.1, 0.22, -0.16], ankle: 1, dir: [0, -0.5, 1], up: [0, 1, 0.5] }, armR: rail(0.36, 0.15).armR },
+      { t: 1.4, hold: 3, say: 'Lâchez l’appui si vous êtes stable, regard fixé au loin.', pos: [0.07, 0, 0], legL: { at: [0.1, 0, 0.02] }, legR: { at: [-0.1, 0.22, -0.16], ankle: 1, dir: [0, -0.5, 1], up: [0, 1, 0.5] }, armL: { hang: [0.25, 0.08] }, armR: { hang: [-0.25, 0.08] } },
+    ],
+  },
+  'serviette-orteils': {
+    nom: 'Ramasser la serviette', dose: '10 répétitions, 1 à 2 fois par jour', lateral: true, but: 'Renforce les petits muscles qui soutiennent la voûte du pied.',
+    cam: [46, 20, 1.5, [0.08, 0.28, 0.4]], props: [CHAISE, { type: 'towel', at: [0.14, 0.001, 0.56] }], base: ASSIS,
+    frames: [
+      { t: 1, hold: 0.6, say: 'Assis, le pied à plat sur une serviette.', legL: { at: [0.13, 0.008, 0.4], toes: 14 } },
+      { t: 1.2, hold: 1.3, say: 'Repliez les orteils pour froisser la serviette vers vous, talon au sol.', legL: { at: [0.13, 0.014, 0.4], dir: [0, 0.1, 1], up: [0, 1, -0.1], toes: -34 } },
+      { t: 1.2, hold: 0.5, say: 'Relâchez en écartant les orteils.', legL: { at: [0.13, 0.008, 0.4], toes: 14 } },
+    ],
+  },
+  'dessus-pied': {
+    nom: 'Étirer le dessus du pied', dose: '3 fois 20 s', lateral: true, but: 'Étire le cou-de-pied et les muscles qui relèvent les orteils.',
+    cam: [74, 6, 2.6, [0, 0.72, 0.05]], props: [{ type: 'chair', at: [0, 0, 0.58], turn: 0 }], base: pose(DEBOUT, { ...rail(0.34, 0.15) }),
+    frames: [
+      { t: 1.5, hold: 0.6, say: 'Debout, mains en appui, poids sur la jambe saine.', legL: { at: [0.11, 0, -0.06] } },
+      { t: 1.8, hold: 3.2, say: 'Posez le dessus des orteils au sol, derrière vous, et avancez doucement la cheville.', pos: [0, -0.03, 0.03], legL: { at: [0.11, 0.165, -0.24], ankle: 1, dir: [0, -1, -0.3], up: [0, -0.3, 1], toes: -25 } },
+    ],
+  },
 };
 
 // --- petites fabriques de poses (hissées, donc utilisables plus haut) ---
@@ -453,3 +728,48 @@ function tiptoe(k) {
 }
 function ankle(x, y) { return { legL: { at: [0.13, 0.25, 0.55], ankle: 1, dir: [x, y - 0.1, 1], up: [-x * 0.4, 1, 0.1 - y], pole: [0, 1, 0.4] } }; }
 function ballFoot(z) { return { legL: { at: [0.13, 0.066, z], dir: [0, -0.05, 1], up: [0, 1, 0.05], pole: [0, 1, 0.6] } }; }
+function trap(r, curl = 0.25) { return { touch: [0.09, 1.38, -0.01], fingers: [0.3, 0, -1], pole: [-0.5, -1, 0.5], curl, rub: [r, 0.7] }; }
+function elbows(x, z, out) {
+  const f = (sg) => ({ at: [sg * x, 1.09, z], fingers: [sg * out, 0, 1], palm: [-1 * sg, 0, 0], pole: [sg * 0.15, -0.6, -1], curl: 0.3 });
+  return { armL: f(1), armR: f(-1) };
+}
+function angel(x, y) {
+  const f = (sg) => ({ at: [sg * x, y, -0.075], fingers: [0, 1, 0], palm: [0, 0, 1], pole: [sg, -0.7, 0], curl: 0.05 });
+  return { armL: f(1), armR: f(-1) };
+}
+function door(x, z, out) { return { at: [x, 1.09, z], fingers: [out, 0, 1], palm: [-1, 0, out], pole: [0.1, -1, -0.8], curl: 0.3 }; }
+function headHands() {
+  const f = (sg) => ({ touch: [sg * 0.03, 1.57, -0.06], fingers: [-sg, 0.15, 0], pole: [sg, 0.15, 0.1], curl: 0.15, lift: sg > 0 ? 0.004 : 0.02 });
+  return { armL: f(1), armR: f(-1) };
+}
+function forearm(d) { return { near: 'lowerarm01_L', touch: [0.72 * d + 0.02, -0.74 * d + 0.03, 0.97 * d], fingers: [1, 0, -0.3], world: 1, pole: [-1, -0.5, 0.2], curl: 0.3 }; }
+function pray(y) {
+  const f = (sg) => ({ at: [sg * 0.003, y, 0.24], fingers: [0, 1, 0.1], palm: [-sg, 0, 0], pole: [sg, y < 1.2 ? 0.15 : -0.6, 0], curl: 0 });
+  return { armL: f(1), armR: f(-1) };
+}
+function backHands() {
+  const f = (sg) => ({ touch: [sg * 0.075, 0.97, -0.12], fingers: [-sg * 0.4, -1, 0], pole: [sg, 0, -0.7], curl: 0.05 });
+  return { armL: f(1), armR: f(-1) };
+}
+function rail(z = 0.34, x = 0.17) {
+  const f = (sg) => ({ at: [sg * x, 0.885, z], palm: [0, -1, 0], fingers: [0, -0.2, 1], pole: [sg, -0.4, -0.6], curl: 0.35 });
+  return { armL: f(1), armR: f(-1) };
+}
+function crossLegs() { return { legL: { at: [-0.08, 0, -0.1] }, legR: { at: [0.0, 0, 0.12] } }; }
+function holdOne() {
+  return {
+    armL: { near: 'lowerleg01_L', touch: [0.04, -0.06, 0.05], fingers: [-1, 0.1, 0], pole: [1, -0.2, 0.2], curl: 0.25 },
+    armR: { near: 'lowerleg01_L', touch: [-0.03, -0.1, 0.05], fingers: [1, 0.1, 0], pole: [-1, -0.2, 0.2], curl: 0.25 },
+  };
+}
+function holdThigh() {
+  return {
+    armL: { near: 'lowerleg01_L', touch: [0.05, 0.17, -0.05], fingers: [-1, 0, 0], pole: [1, -0.1, 0.1], curl: 0.35 },
+    armR: { near: 'lowerleg01_L', touch: [-0.06, 0.2, -0.05], fingers: [1, 0, 0], pole: [-1, -0.1, 0.1], curl: 0.35 },
+  };
+}
+function propHand(sg) { return { at: [sg * 0.24, 0.036, -0.23], palm: [0, -1, 0], fingers: [sg * 0.6, 0, -1], pole: [sg * 0.6, 0, -1], curl: 0 }; }
+function thighHands(y, lift = 0.004) {
+  const f = (x, sg, up = 0) => ({ touch: [x, y + up, 0.13], lift, fingers: [-sg * 0.35, -1, 0], pole: [sg, -0.2, -0.7], curl: 0.12 });
+  return { armL: f(0.15, 1), armR: f(0.09, -1, 0.05) };
+}

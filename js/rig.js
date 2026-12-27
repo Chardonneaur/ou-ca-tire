@@ -327,7 +327,8 @@ class Body {
       }
       const c = mix(a[k].curl ?? 0.14, b[k].curl ?? 0.14, u), hx = this.hand[s].curl;
       for (let f = 1; f <= 5; f++) for (let j = 1; j <= 3; j++) {
-        const deg = c * (f === 1 ? [0, 30, 24, 34][j] : [0, 78, 95, 60][j]);
+        const th = mix(a[k].thumb ?? a[k].curl ?? 0.14, b[k].thumb ?? b[k].curl ?? 0.14, u);
+        const deg = (f === 1 ? th : c) * (f === 1 ? [0, 30, 24, 34][j] : [0, 78, 95, 60][j]);
         this.lq[id[`finger${f}-${j}_${s}`]].setFromAxisAngle(f === 1 ? this.hand[s].thumb : hx, deg * RAD);
       }
       this.fk();

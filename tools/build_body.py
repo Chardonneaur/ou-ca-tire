@@ -114,7 +114,16 @@ TL = {b: conv(tail[b]) for b in order}
 # --- 4. Zones cliquables --------------------------------------------------
 Z = ["tete", "machoire", "nuque", "trapeze", "epaule", "omoplate", "pectoraux", "bras",
      "coude", "poignet", "main", "abdomen", "lombaires", "hanche", "fessier", "quadriceps",
-     "ischios", "adducteurs", "genou", "tibia", "mollet", "cheville", "pied"]
+     "ischios", "adducteurs", "genou", "tibia", "mollet", "cheville", "pied",
+     "crane", "epaulearriere", "triceps", "avantbras", "avantbrasinterne", "pouce", "dorsales",
+     "sacrum", "cotehanche", "creuxgenou", "talon", "voute", "orteils"]
+# Normale de la paume : sépare le dessus et le dessous de l'avant-bras.
+PALM = {}
+for s in "LR":
+    f = H[f"finger3-1.{s}"] - H[f"wrist.{s}"]
+    m = np.cross(f, H[f"finger2-1.{s}"] - H[f"finger5-1.{s}"])
+    if np.dot(m, TL[f"finger3-3.{s}"] - H[f"finger3-1.{s}"]) < 0: m = -m
+    PALM[s] = m / np.linalg.norm(m)
 zi = {z: i for i, z in enumerate(Z)}
 N = np.zeros_like(P)
 fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
@@ -137,24 +146,28 @@ for i in range(n):
         chin = H["head"][1]
         if base == "jaw" or (y < chin + 0.045 and z > H["head"][2] + 0.03): r = "machoire"
         elif y < chin + 0.02 and z < H["head"][2] - 0.035: r = "nuque"
-        else: r = "tete"
+        else: r = "crane" if z < H["head"][2] - 0.015 else "tete"
     elif base.startswith("neck"): r = "nuque"
     elif base.startswith("finger") or base == "wrist":
-        r = "poignet" if np.linalg.norm(P[i] - wr) < 0.035 else "main"
+        r = "pouce" if base.startswith("finger1") else "poignet" if np.linalg.norm(P[i] - wr) < 0.035 else "main"
     elif base.startswith("lowerarm"):
-        t = param(P[i], el, wr); r = "coude" if t < 0.38 else "avant" if t < 0.8 else "poignet"
-        if r == "avant": r = "coude"
+        t = param(P[i], el, wr); r = "coude" if t < 0.16 else "avant" if t < 0.82 else "poignet"
+        if r == "avant": r = "avantbrasinterne" if np.dot(N[i], PALM[s]) > 0 else "avantbras"
     elif base.startswith("upperarm"):
         t = param(P[i], sh, el); r = "epaule" if t < 0.33 else "bras" if t < 0.85 else "coude"
+        if back: r = {"epaule": "epaulearriere", "bras": "triceps"}.get(r, r)
     elif base in ("foot", "toe2-1"):
-        r = "cheville" if y > an[1] - 0.012 else "pied"
+        toe = H[f"toe2-1.{s}"]
+        r = "cheville" if y > an[1] - 0.012 else "talon" if z < an[2] + 0.005 else \
+            "orteils" if z > toe[2] + 0.012 else "voute" if N[i][1] < -0.35 else "pied"
     elif base.startswith("lowerleg"):
         t = param(P[i], kn, an)
-        r = "genou" if t < 0.13 else "cheville" if t > 0.88 else ("mollet" if N[i][2] < 0.15 else "tibia")
+        r = ("creuxgenou" if back else "genou") if t < 0.13 else "cheville" if t > 0.88 else ("mollet" if N[i][2] < 0.15 else "tibia")
     elif base.startswith("upperleg") and param(P[i], hip, kn) > 0.2:
         t = param(P[i], hip, kn)
         inner = N[i][0] * (1 if s == "L" else -1) < -0.72
-        r = "genou" if t > 0.88 else "adducteurs" if inner else "ischios" if back else "quadriceps"
+        outer = N[i][0] * (1 if s == "L" else -1) > 0.8
+        r = ("creuxgenou" if back else "genou") if t > 0.88 else "cotehanche" if outer and t < 0.45 else "adducteurs" if inner else "ischios" if back else "quadriceps"
     else:  # tronc et bassin
         waist, crotch = H["spine04"][1], hip[1] - 0.09
         clav = H[f"clavicle.{s}"]
@@ -167,7 +180,11 @@ for i in range(n):
         else:
             r = "abdomen" if y < H["spine02"][1] + 0.0 else "pectoraux"
             if y > clav[1] + 0.012: r = "trapeze"
-        if ax > abs(sh[0]) - 0.012 and y > H["spine02"][1] + .05: r = "epaule"
+        if back and r == "omoplate" and ax < 0.04: r = "dorsales"
+        if back and r == "lombaires" and y > H["spine03"][1] + 0.03: r = "dorsales"
+        if back and y < waist - 0.01 and y > hip[1] - 0.01 and ax < 0.062: r = "sacrum"
+        if r in ("fessier", "hanche", "lombaires") and N[i][0] * (1 if s == "L" else -1) > 0.8 and y < waist: r = "cotehanche"
+        if ax > abs(sh[0]) - 0.012 and y > H["spine02"][1] + .05: r = "epaulearriere" if back else "epaule"
     region[i] = zi[r]
 
 # Lissage majoritaire des frontières.

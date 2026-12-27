@@ -2,8 +2,8 @@
 
 Un corps humain en 3D : on clique sur l'endroit douloureux, et le corps montre en animation les gestes qui aident à relâcher la tension.
 
-- 23 zones cliquables, avec distinction gauche / droite
-- 36 gestes animés, étape par étape, avec durée et nombre de répétitions
+- 36 zones cliquables, avec distinction gauche / droite
+- 66 gestes animés, étape par étape, avec durée, sensation attendue, erreur à éviter et version plus facile
 - pour chaque zone, les signes qui doivent faire consulter ou appeler le 15
 - fonctionne sur ordinateur et mobile, au clavier via la liste des zones
 - aucun suivi, aucune donnée envoyée, aucun service externe
@@ -28,6 +28,7 @@ Dans le dépôt : **Settings → Pages → Deploy from a branch → `main` / `(r
 | --- | --- |
 | `js/zones.js` | noms des zones, conseils, signes d'alerte, gestes proposés |
 | `js/exercises.js` | gestes : consignes, durées, poses clés |
+| `js/details.js` | précisions par geste et sources consultées |
 | `js/rig.js` | squelette et cinématique inverse |
 | `js/props.js` | chaise, tapis, mur, balle |
 | `js/app.js` | interface, caméra, clic sur le corps |

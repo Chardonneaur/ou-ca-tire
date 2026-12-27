@@ -18,6 +18,11 @@ const MAKE = {
   mat(g) { box(g, 0.85, 0.012, 2.1, 0, -0.002, 0, MAT); },
   wall(g) { box(g, 1.5, 2.1, 0.06, 0, 1.05, -0.03, WALL).castShadow = false; },
   post(g) { box(g, 0.09, 2.1, 0.14, 0, 1.05, 0.13, WOOD); },
+  towel(g) { box(g, 0.2, 0.008, 0.3, 0, 0.0, 0, PAD); },
+  roll(g) {
+    const o = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.24, 24), PAD);
+    o.rotation.z = Math.PI / 2; o.position.y = 0.035; o.castShadow = o.receiveShadow = true; g.add(o);
+  },
   ball(g) {
     const o = new T.Mesh(new T.SphereGeometry(0.033, 24, 16), BALL);
     o.castShadow = true; g.add(o);
